@@ -17,7 +17,7 @@ Tools are gated by the `RAINDROPIO_TOOL_PROFILE` environment variable:
 
 - `full` (default): All 30 Raindrop.io tools + `health_check` + `discover_tools`
 - `standard`: Same as `full` (Tier-A trivial mapping)
-- `minimal`: Only `health_check` + `discover_tools` + HTTP `/health` + `/healthz`
+- `minimal`: Only `health_check` + `discover_tools` + HTTP `/health`
 
 `health_check` is always present (mandatory group) — the W4.1 keystone
 for `MINIMAL=health, STANDARD/FULL=all`.

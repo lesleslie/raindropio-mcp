@@ -33,9 +33,9 @@ def register_health_tool(
     dispatch can expose ``health_check`` independently at MINIMAL
     (the canonical W4.1 mapping: ``MINIMAL=health``).
 
-    The HTTP ``/health`` route and ``/healthz`` route are registered by
-    ``server.create_app`` outside the profile dispatch (they're always-on
-    load-balancer probes, not profile-dependent).
+    The HTTP ``/health`` route is registered by
+    ``server.create_app`` outside the profile dispatch (it's an always-on
+    load-balancer probe, not profile-dependent).
 
     The ``settings`` and ``client`` parameters are accepted (but unused
     here) so the W0 dispatch helper can call every group fn with a

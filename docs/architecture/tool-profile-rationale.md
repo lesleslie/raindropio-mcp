@@ -83,7 +83,7 @@ Tier-A canonical mapping per the W4 plan: `MINIMAL=health, STANDARD/FULL=all`.
 
 | Profile | Tools |
 |-----------|--------------------------------------------------------------|
-| MINIMAL | `health_check` + `discover_tools` + `/health` + `/healthz` |
+| MINIMAL | `health_check` + `discover_tools` + `/health` |
 | STANDARD | All 30 Raindrop.io tools + `health_check` + `discover_tools` |
 | FULL | All 30 Raindrop.io tools + `health_check` + `discover_tools` |
 

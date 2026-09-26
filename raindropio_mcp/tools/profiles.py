@@ -5,8 +5,8 @@ lists, controlling which tools are exposed at startup based on the
 ``RAINDROPIO_TOOL_PROFILE`` environment variable.
 
 Profile tiers (Tier-A canonical mapping, per the W4 plan):
-    MINIMAL:  Only the MCP ``health_check`` tool + ``/health`` + ``/healthz``
-              HTTP routes + the ``discover_tools`` meta-tool.
+    MINIMAL:  Only the MCP ``health_check`` tool + ``/health``
+              HTTP route + the ``discover_tools`` meta-tool.
     STANDARD: All 30 Raindrop.io tools + ``health_check`` + ``discover_tools``.
     FULL:     All 30 Raindrop.io tools + ``health_check`` + ``discover_tools``.
 
