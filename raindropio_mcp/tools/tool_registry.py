@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import asyncio
+import inspect
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import TYPE_CHECKING, Any
@@ -59,7 +59,7 @@ class FastMCPToolRegistry:
         def decorator(
             func: Any,
         ) -> Any:  # Simplified type annotation to avoid complex generics
-            if not asyncio.iscoroutinefunction(func):
+            if not inspect.iscoroutinefunction(func):
                 raise TypeError("Raindrop.io MCP tools must be async functions")
 
             decorated = self._app.tool(
