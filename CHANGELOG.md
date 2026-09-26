@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.3] - 2026-09-26
+
+### Fixed
+
+- raindropio-mcp: Use inspect.iscoroutinefunction instead of deprecated asyncio.iscoroutinefunction
+
+### Documentation
+
+- Add docs/assets/images/ + .scratch/ convention
+- CLAUDE.md: Cross-reference MCP backend wiring discipline (Bodai-wide)
+- Consolidate Bodai/Vishnu references to bottom section
+- Drop Bodai integration framing and add substrate note
+- raindropio-mcp: Replace stale /healthz references with /health
+- Update FastMCP badge URL to PrefectHQ org (canonical since v3.0 GA)
+
+### Internal
+
+- deps: Bump mcp-common floor to >=0.26.0,<0.27.0 (Phase 2.5)
+- gitignore: Apply Bodai canonical snippet
+- plugin: Rebadge from Bodai + update install instructions
+- raindropio-mcp: Bump mcp-common to 0.30.0 and remove /healthz route
+- raindropio-mcp: Refresh uv.lock for mcp-common 0.30.0
+
 ## [0.5.2] - 2026-08-31
 
 ### Internal
