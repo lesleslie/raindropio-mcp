@@ -145,13 +145,6 @@ async def create_app(
         version=APP_VERSION,
     )
 
-    @app.custom_route("/healthz", methods=["GET"])
-    async def healthz_check(request: Any) -> Any:
-        """Kubernetes-style health check endpoint."""
-        from starlette.responses import JSONResponse
-
-        return JSONResponse({"status": "ok"})
-
     # Add rate limiting middleware (Phase 3 Security Hardening)
     if RATE_LIMITING_AVAILABLE and hasattr(app._mcp_server, "add_middleware"):
         from fastmcp.server.middleware.rate_limiting import RateLimitingMiddleware
