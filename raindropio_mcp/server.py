@@ -154,7 +154,7 @@ async def create_app(
             burst_capacity=16,  # Allow brief bursts
             global_limit=True,  # Protect the Raindrop.io API globally
         )
-        app._mcp_server.add_middleware(rate_limiter)  # ty: ignore[call-non-callable]
+        app._mcp_server.add_middleware(rate_limiter)  # ty: ignore[not-callable]
         logger.info("Rate limiting enabled: 8 req/sec, burst 16")
 
     # Construct the RaindropClient ONCE upfront. The W0 dispatch adapters
@@ -176,7 +176,7 @@ async def create_app(
                 await client.close()
 
     app._mcp_server.lifespan = lifespan
-    app._raindrop_client = client  # ty: ignore[unresolved-attribute]
+    app._raindrop_client = client  # ty: ignore[missing-attribute]
 
     # Apply tool profile dispatch — replaces the pre-W4 direct
     # ``register_all_tools(app, client)`` call. The W0 helper walks
