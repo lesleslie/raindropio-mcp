@@ -21,7 +21,7 @@ OneiricMCPConfigType = (
 )
 
 
-class RaindropConfig(OneiricMCPConfig):  # type: ignore[misc]
+class RaindropConfig(OneiricMCPConfig):
     """Raindrop.io MCP Server Configuration."""
 
     http_port: int = 3034

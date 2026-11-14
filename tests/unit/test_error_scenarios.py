@@ -290,7 +290,7 @@ class TestValidationErrorScenarios:
         from pydantic import ValidationError
 
         with pytest.raises(ValidationError):
-            RaindropSettings(base_url="not-a-valid-url")  # type: ignore[arg-type]
+            RaindropSettings(base_url="not-a-valid-url")
 
     def test_invalid_port_number(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Test validation of invalid port number."""

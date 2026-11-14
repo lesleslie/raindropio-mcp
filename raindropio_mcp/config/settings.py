@@ -76,9 +76,9 @@ class RaindropSettings(BaseSettings):
     http_port: int = Field(3034, ge=1, le=65535, description="HTTP port")
     http_path: str = Field("/mcp", description="HTTP path for streamable MCP")
 
-    retry: RetryConfig = Field(default_factory=RetryConfig)  # type: ignore[call-overload]
-    cache: CacheConfig = Field(default_factory=CacheConfig)  # type: ignore[call-overload]
-    observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)  # type: ignore[call-overload]
+    retry: RetryConfig = Field(default_factory=RetryConfig)
+    cache: CacheConfig = Field(default_factory=CacheConfig)
+    observability: ObservabilityConfig = Field(default_factory=ObservabilityConfig)
 
     cache_dir: Path | None = Field(
         None,
@@ -166,7 +166,7 @@ class RaindropSettings(BaseSettings):
 def get_settings() -> RaindropSettings:
     """Return a cached settings instance."""
 
-    return RaindropSettings()  # type: ignore[call-arg]
+    return RaindropSettings()
 
 
 __all__ = ["RaindropSettings", "get_settings"]

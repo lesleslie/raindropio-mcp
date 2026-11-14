@@ -27,7 +27,7 @@ def configure_logging() -> None:
     if settings.observability.structured_logging:
 
         class JSONFormatter(logging.Formatter):
-            def format(self, record: logging.LogRecord) -> str:  # type: ignore[override]
+            def format(self, record: logging.LogRecord) -> str:
                 payload: dict[str, Any] = {
                     "timestamp": self.formatTime(record),
                     "level": record.levelname,
@@ -103,7 +103,7 @@ def _handle_http_mode(args: argparse.Namespace, settings: Any, app: Any) -> None
         )
 
     asyncio.run(
-        app.run(  # type: ignore[func-returns-value]
+        app.run(
             transport="streamable-http",
             host=host,
             port=port,
@@ -130,7 +130,7 @@ def _handle_stdio_mode(app: Any) -> None:
         # Fallback to plain text
         logger.info("Starting Raindrop.io MCP server (stdio)")
 
-    asyncio.run(app.run())  # type: ignore[func-returns-value]
+    asyncio.run(app.run())
 
 
 def main(argv: list[str] | None = None) -> None:

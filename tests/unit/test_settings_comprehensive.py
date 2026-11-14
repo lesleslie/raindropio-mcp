@@ -205,7 +205,7 @@ class TestRaindropSettingsValidation:
         """Test custom base_url."""
         monkeypatch.setenv("RAINDROP_TOKEN", "test_token_1234567890abcdefghijklmnopqr")
         settings = RaindropSettings(
-            base_url="https://custom.api.example.com/v1"  # type: ignore[arg-type]
+            base_url="https://custom.api.example.com/v1"
         )
         assert str(settings.base_url) == "https://custom.api.example.com/v1"
 

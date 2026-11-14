@@ -161,7 +161,7 @@ def _build_registration_map(
         The settings + client are threaded for signature uniformity, but
         neither is needed for the static health payload.
         """
-        register_health_tool(server, None, client)  # type: ignore[arg-type]
+        register_health_tool(server, None, client)
 
     return {
         "health_tools": _health_adapter,

@@ -461,8 +461,8 @@ async def test_full_registers_all_30_tools(monkeypatch: pytest.MonkeyPatch) -> N
         server,
         profile_env_var="RAINDROPIO_TOOL_PROFILE",
         registrations=PROFILE_REGISTRATIONS,
-        registration_map=_build_registration_map(client=None),  # type: ignore[arg-type]
-        register_all_fn=lambda srv: register_all_tool_groups(srv, None),  # type: ignore[arg-type]
+        registration_map=_build_registration_map(client=None),
+        register_all_fn=lambda srv: register_all_tool_groups(srv, None),
         mandatory_groups={"health_tools"},
         essential_tool_names={"health_check"},
     )
@@ -499,8 +499,8 @@ async def test_minimal_has_health_check_only(monkeypatch: pytest.MonkeyPatch) ->
         server,
         profile_env_var="RAINDROPIO_TOOL_PROFILE",
         registrations=PROFILE_REGISTRATIONS,
-        registration_map=_build_registration_map(client=None),  # type: ignore[arg-type]
-        register_all_fn=lambda srv: register_all_tool_groups(srv, None),  # type: ignore[arg-type]
+        registration_map=_build_registration_map(client=None),
+        register_all_fn=lambda srv: register_all_tool_groups(srv, None),
         mandatory_groups={"health_tools"},
         essential_tool_names={"health_check"},
     )
@@ -537,8 +537,8 @@ async def test_invalid_profile_env_raises(monkeypatch: pytest.MonkeyPatch) -> No
             server,
             profile_env_var="RAINDROPIO_TOOL_PROFILE",
             registrations=PROFILE_REGISTRATIONS,
-            registration_map=_build_registration_map(client=None),  # type: ignore[arg-type]
-            register_all_fn=lambda srv: register_all_tool_groups(srv, None),  # type: ignore[arg-type]
+            registration_map=_build_registration_map(client=None),
+            register_all_fn=lambda srv: register_all_tool_groups(srv, None),
             mandatory_groups={"health_tools"},
             essential_tool_names={"health_check"},
         )
@@ -549,7 +549,7 @@ def test_profile_registrations_subset_of_map() -> None:
     from raindropio_mcp.tools.profiles import _build_registration_map
 
     # Use a dummy None client to satisfy the type hint — we only test the keys
-    mapping = _build_registration_map(client=None)  # type: ignore[arg-type]
+    mapping = _build_registration_map(client=None)
 
     expected_groups = {
         "health_tools",
