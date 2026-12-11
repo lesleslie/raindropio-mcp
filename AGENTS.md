@@ -6,11 +6,11 @@ Core MCP code lives in `raindropio_mcp/`, with functional domains under `auth/`,
 
 ## Build, Test, and Development Commands
 
-Install dependencies with `uv sync`. Use `uv run python -m raindropio_mcp` (or `uv run raindropio-mcp`) to start the server locally. Run the full quality suite via `uv run crackerjack`; it chains Ruff, mypy, pytest, and Bandit. For targeted checks: `uv run ruff check --fix` formats and lints, `uv run mypy .` enforces typing, and `uv run pytest --cov=. --cov-report=html` regenerates coverage reports.
+Install dependencies with `uv sync`. Use `uv run python -m raindropio_mcp` (or `uv run raindropio-mcp`) to start the server locally. Run the full quality suite via `uv run crackerjack run`. For targeted checks: `uv run ruff check --fix` formats and lints, and `uv run pytest --cov=. --cov-report=html` regenerates coverage reports.
 
 ## Coding Style & Naming Conventions
 
-Target Python 3.13 with 4-space indentation and Ruff-enforced 88-character lines. Keep functions and modules in `snake_case`, classes in `PascalCase`, and constants in `SCREAMING_SNAKE_CASE`. Maintain strict typing (`disallow_untyped_defs = true`) by annotating functions and preferring typed dataclasses or Pydantic models for payloads. Normalise imports with `uv run ruff check --select I --fix` before committing.
+Target Python 3.14 with 4-space indentation and Ruff-enforced 88-character lines. Keep functions and modules in `snake_case`, classes in `PascalCase`, and constants in `SCREAMING_SNAKE_CASE`. Annotate every function and prefer typed dataclasses or Pydantic models for payloads. Normalise imports with `uv run ruff check --select I --fix` before committing.
 
 ## Testing Guidelines
 
@@ -18,8 +18,8 @@ Pytest discovers `test_*.py` and `*_test.py` modules; test functions must start 
 
 ## Commit & Pull Request Guidelines
 
-Use imperative commit subjects (e.g., `Add Raindrop task sync`) and keep each commit scoped to one concern. Before opening a PR, run `uv run crackerjack` and include the output in the description. Link relevant issues, call out configuration or schema changes, and attach screenshots or sample MCP transcripts when behaviour shifts. Highlight new environment variables so reviewers can update `.env.example`.
+Use imperative commit subjects (e.g., `Add Raindrop task sync`) and keep each commit scoped to one concern. Before opening a PR, run `uv run crackerjack run` and include the output in the description. Link relevant issues, call out configuration or schema changes, and attach screenshots or sample MCP transcripts when behaviour shifts. Highlight new environment variables so reviewers can update `.env.example`.
 
 ## Security & Configuration Tips
 
-Copy `.env.example` when bootstrapping and populate it with your Raindrop.io token locally—never commit secrets. Rotate personal tokens used for testing and rely on the structured logger for tool telemetry to preserve PII masking. Review `docs/` before altering authentication or observability flows to stay aligned with platform requirements.
+Keep your Raindrop.io token in your local environment only—never commit secrets. Rotate personal tokens used for testing and rely on the structured logger for tool telemetry to preserve PII masking. Review `docs/` before altering authentication or observability flows to stay aligned with platform requirements.
