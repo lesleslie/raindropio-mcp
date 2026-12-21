@@ -36,6 +36,10 @@ class BookmarkFilter(BaseModel):
         None, description="Sorting field (e.g., 'created', 'title', 'lastUpdate')"
     )
 
+    # Pagination
+    page: int | None = None
+    per_page: int | None = None
+
 
 class FilteredBookmarksResponse(BaseModel):
     """Response wrapper for filtered bookmarks."""

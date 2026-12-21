@@ -51,7 +51,7 @@ async def test_get_me_success(mock_settings):
 
     user = await client.get_me()
     assert isinstance(user, User)
-    client._get.assert_called_once_with("/me")
+    client._get.assert_called_once_with("/user")
 
 
 @pytest.mark.asyncio
@@ -307,7 +307,7 @@ async def test_update_bookmark_success(mock_settings):
     assert updated_bookmark.title == "Updated Title"
     client._put.assert_called_once_with(
         "/raindrop/789",
-        json_body={"item": update_data.model_dump(exclude_none=True, by_alias=True)},
+        json_body=update_data.model_dump(exclude_none=True, by_alias=True),
     )
 
 
@@ -358,8 +358,8 @@ async def test_rename_tag_success(mock_settings):
     result = await client.rename_tag("old_tag", "new_tag")
     assert result is True
     client._put.assert_called_once_with(
-        "/tag/old_tag",
-        json_body={"tag": "new_tag"},
+        "/tags",
+        json_body={"tags": ["old_tag"], "replace": "new_tag"},
     )
 
 
@@ -371,7 +371,9 @@ async def test_delete_tag_success(mock_settings):
 
     result = await client.delete_tag("test_tag")
     assert result is True
-    client._delete.assert_called_once_with("/tag/test_tag")
+    client._delete.assert_called_once_with(
+        "/tags", json_body={"tags": ["test_tag"]}
+    )
 
 
 @pytest.mark.asyncio

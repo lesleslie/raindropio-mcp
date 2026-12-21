@@ -32,7 +32,7 @@ def registry():
 def sample_highlight():
     """Sample highlight for testing."""
     return Highlight(
-        id=123,
+        id="hl123",
         bookmark_id=456,
         text="Sample highlight text",
         type="highlight",
@@ -73,7 +73,7 @@ async def test_list_highlights_tool(registry, mock_client, sample_highlight):
 
     # Verify result
     assert len(result) == 1
-    assert result[0]["_id"] == 123
+    assert result[0]["_id"] == "hl123"
     assert result[0]["text"] == "Sample highlight text"
 
     # Verify client was called correctly
@@ -89,14 +89,14 @@ async def test_get_highlight_tool(registry, mock_client, sample_highlight):
 
     # Execute the tool
     tool = registry.tools["get_highlight"].coroutine
-    result = await tool(123)  # highlight_id
+    result = await tool("hl123")  # highlight_id
 
     # Verify result
-    assert result["_id"] == 123
+    assert result["_id"] == "hl123"
     assert result["text"] == "Sample highlight text"
 
     # Verify client was called correctly
-    mock_client.get_highlight.assert_called_once_with(123)
+    mock_client.get_highlight.assert_called_once_with("hl123")
 
 
 @pytest.mark.asyncio
@@ -126,7 +126,7 @@ async def test_create_highlight_tool(registry, mock_client, sample_highlight):
     assert args[1].text == "New highlight text"
 
     # Verify result
-    assert result["_id"] == 123
+    assert result["_id"] == "hl123"
 
 
 @pytest.mark.asyncio
@@ -142,17 +142,17 @@ async def test_update_highlight_tool(registry, mock_client, sample_highlight):
 
     # Execute the tool
     tool = registry.tools["update_highlight"].coroutine
-    result = await tool(123, update_data)  # highlight_id and payload
+    result = await tool("hl123", update_data)  # highlight_id and payload
 
     # Verify the payload was properly validated as HighlightUpdate
     mock_client.update_highlight.assert_called_once()
     args, kwargs = mock_client.update_highlight.call_args
-    assert args[0] == 123  # highlight_id
+    assert args[0] == "hl123"  # highlight_id
     assert isinstance(args[1], HighlightUpdate)
     assert args[1].text == "Updated highlight text"
 
     # Verify result
-    assert result["_id"] == 123
+    assert result["_id"] == "hl123"
 
 
 @pytest.mark.asyncio
@@ -164,11 +164,11 @@ async def test_delete_highlight_tool(registry, mock_client):
 
     # Execute the tool
     tool = registry.tools["delete_highlight"].coroutine
-    result = await tool(123)  # highlight_id
+    result = await tool("hl123")  # highlight_id
 
     # Verify result
     assert result["result"] is True
-    assert result["highlight_id"] == 123
+    assert result["highlight_id"] == "hl123"
 
     # Verify client was called correctly
-    mock_client.delete_highlight.assert_called_once_with(123)
+    mock_client.delete_highlight.assert_called_once_with("hl123")

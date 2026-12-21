@@ -420,12 +420,23 @@ def test_await_removal_regression_guard() -> None:
 # Pyproject version pin + version sync
 # ---------------------------------------------------------------------------
 def test_pyproject_bumps_mcp_common_to_0_18() -> None:
-    """mcp-common pin must be >=0.18.0 (the W0 helper version)."""
-    pyproject = REPO_ROOT / "pyproject.toml"
-    text = pyproject.read_text()
-    assert "mcp-common>=0.30.0" in text, (
-        "mcp-common pin must be >=0.18.0 in pyproject.toml"
+    """mcp-common pin must keep a lower bound >= 0.18.0 (the W0 helper version).
+
+    Compare the parsed floor rather than a literal pin string so dependency
+    floor bumps do not break the invariant.
+    """
+    import tomllib
+
+    data = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+    pin = next(
+        (dep for dep in data["project"]["dependencies"] if dep.startswith("mcp-common")),
+        None,
     )
+    assert pin, "mcp-common not listed in pyproject.toml dependencies"
+    assert ">=" in pin, f"mcp-common pin {pin!r} has no lower bound"
+    floor = pin.split(">=", 1)[1].split(",", 1)[0].strip()
+    major, minor = (int(part) for part in floor.split(".")[:2])
+    assert (major, minor) >= (0, 18), f"mcp-common pin {pin!r} < 0.18.0"
 
 
 def test_decision_doc_exists_at_tracked_path() -> None:

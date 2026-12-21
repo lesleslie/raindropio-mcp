@@ -20,8 +20,14 @@ class CollectionCreate(BaseModel):
     color: str | None = None
 
 
-class CollectionUpdate(CollectionCreate):
-    pass
+class CollectionUpdate(BaseModel):
+    title: str | None = None
+    description: str | None = None
+    parent_id: int | None = Field(default=None, alias="parentId")
+    public: bool | None = None
+    view: str | None = None
+    sort: str | None = None
+    color: str | None = None
 
 
 class BookmarkCreate(BaseModel):
@@ -35,7 +41,15 @@ class BookmarkCreate(BaseModel):
     please_parse: dict[str, Any] | None = Field(default=None, alias="pleaseParse")
 
 
-class BookmarkUpdate(BookmarkCreate):
+class BookmarkUpdate(BaseModel):
+    link: str | None = None
+    title: str | None = None
+    excerpt: str | None = None
+    note: str | None = None
+    tags: list[str] | None = None
+    important: bool | None = None
+    media: list[dict[str, Any]] | None = None
+    please_parse: dict[str, Any] | None = Field(default=None, alias="pleaseParse")
     collection_id: int | None = Field(default=None, alias="collectionId")
     created: datetime | None = None
 

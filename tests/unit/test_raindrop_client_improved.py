@@ -214,8 +214,9 @@ async def test_batch_move_bookmarks_invalid_response(client):
     """Test batch_move_bookmarks with invalid response."""
     data = BatchMoveBookmarks(bookmark_ids=[1, 2, 3], collection_id=456)
     with patch.object(client, 'get_json', return_value={"error": "failed"}):
-        with pytest.raises(Exception):  # Should raise APIError
-            await client.batch_move_bookmarks(data)
+        result = await client.batch_move_bookmarks(data)
+        assert result.result is False
+        assert result.error_count == 3
 
 
 @pytest.mark.asyncio
@@ -223,8 +224,9 @@ async def test_batch_delete_bookmarks_invalid_response(client):
     """Test batch_delete_bookmarks with invalid response."""
     data = BatchDeleteBookmarks(bookmark_ids=[1, 2, 3])
     with patch.object(client, 'get_json', return_value={"error": "failed"}):
-        with pytest.raises(Exception):  # Should raise APIError
-            await client.batch_delete_bookmarks(data)
+        result = await client.batch_delete_bookmarks(data)
+        assert result.result is False
+        assert result.error_count == 3
 
 
 @pytest.mark.asyncio
@@ -232,8 +234,9 @@ async def test_batch_update_bookmarks_invalid_response(client):
     """Test batch_update_bookmarks with invalid response."""
     data = BatchUpdateBookmarks(bookmark_ids=[1, 2, 3], tags=["test"])
     with patch.object(client, 'get_json', return_value={"error": "failed"}):
-        with pytest.raises(Exception):  # Should raise APIError
-            await client.batch_update_bookmarks(data)
+        result = await client.batch_update_bookmarks(data)
+        assert result.result is False
+        assert result.error_count == 3
 
 
 @pytest.mark.asyncio
@@ -241,8 +244,9 @@ async def test_batch_tag_bookmarks_invalid_response(client):
     """Test batch_tag_bookmarks with invalid response."""
     data = BatchTagBookmarks(bookmark_ids=[1, 2, 3], tags=["test"])
     with patch.object(client, 'get_json', return_value={"error": "failed"}):
-        with pytest.raises(Exception):  # Should raise APIError
-            await client.batch_tag_bookmarks(data)
+        result = await client.batch_tag_bookmarks(data)
+        assert result.result is False
+        assert result.error_count == 3
 
 
 @pytest.mark.asyncio
@@ -250,8 +254,9 @@ async def test_batch_untag_bookmarks_invalid_response(client):
     """Test batch_untag_bookmarks with invalid response."""
     data = BatchUntagBookmarks(bookmark_ids=[1, 2, 3], tags=["test"])
     with patch.object(client, 'get_json', return_value={"error": "failed"}):
-        with pytest.raises(Exception):  # Should raise APIError
-            await client.batch_untag_bookmarks(data)
+        result = await client.batch_untag_bookmarks(data)
+        assert result.result is False
+        assert result.error_count == 3
 
 
 @pytest.mark.asyncio
@@ -287,8 +292,8 @@ async def test_export_bookmarks(client):
     # Mock the request method to return a response with text content
     mock_response = Mock()
     mock_response.text = "exported content"
-    export_format = ExportFormat(format="json")
-    with patch.object(client, 'request', return_value=mock_response):
+    export_format = ExportFormat(format="html")
+    with patch.object(client, 'request', new_callable=AsyncMock, return_value=mock_response):
         result = await client.export_bookmarks(export_format)
         assert result == "exported content"
 
@@ -524,14 +529,18 @@ async def test_list_highlights_success(client):
     """Test list_highlights with successful response."""
     mock_response = {
         "result": True,
-        "items": [
-            {
-                "id": 1,
-                "text": "test highlight",
-                "raindropId": 1,
-                "type": "highlight"
-            }
-        ]
+        "item": {
+            "_id": 1,
+            "link": "https://example.com",
+            "title": "Test",
+            "highlights": [
+                {
+                    "_id": "1",
+                    "text": "test highlight",
+                    "type": "highlight"
+                }
+            ]
+        }
     }
     with patch.object(client, 'get_json', return_value=mock_response):
         highlights = await client.list_highlights(1)
@@ -544,15 +553,18 @@ async def test_get_highlight_success(client):
     """Test get_highlight with successful response."""
     mock_response = {
         "result": True,
-        "item": {
-            "id": 1,
-            "text": "test highlight",
-            "raindropId": 1,
-            "type": "highlight"
-        }
+        "items": [
+            {
+                "_id": "1",
+                "text": "test highlight",
+                "raindropRef": 1,
+                "type": "highlight"
+            }
+        ],
+        "count": 1
     }
     with patch.object(client, 'get_json', return_value=mock_response):
-        highlight = await client.get_highlight(1)
+        highlight = await client.get_highlight("1")
         assert isinstance(highlight, Highlight)
 
 
@@ -563,10 +575,16 @@ async def test_create_highlight_success(client):
     mock_response = {
         "result": True,
         "item": {
-            "id": 1,
-            "text": "test highlight",
-            "raindropId": 1,
-            "type": "highlight"
+            "_id": 1,
+            "link": "https://example.com",
+            "title": "Test",
+            "highlights": [
+                {
+                    "_id": "1",
+                    "text": "test highlight",
+                    "type": "highlight"
+                }
+            ]
         }
     }
     with patch.object(client, 'get_json', return_value=mock_response):
@@ -578,26 +596,47 @@ async def test_create_highlight_success(client):
 async def test_update_highlight_success(client):
     """Test update_highlight with successful response."""
     data = HighlightUpdate(text="updated highlight", type="highlight")
-    mock_response = {
+    list_response = {
+        "result": True,
+        "items": [{"_id": "1", "text": "old", "raindropRef": 1}],
+        "count": 1
+    }
+    update_response = {
         "result": True,
         "item": {
-            "id": 1,
-            "text": "updated highlight",
-            "raindropId": 1,
-            "type": "highlight"
+            "_id": 1,
+            "link": "https://example.com",
+            "title": "Test",
+            "highlights": [
+                {"_id": "1", "text": "updated highlight", "type": "highlight"}
+            ]
         }
     }
-    with patch.object(client, 'get_json', return_value=mock_response):
-        highlight = await client.update_highlight(1, data)
+    with patch.object(
+        client, 'get_json', new_callable=AsyncMock,
+        side_effect=[list_response, update_response]
+    ):
+        highlight = await client.update_highlight("1", data)
         assert isinstance(highlight, Highlight)
 
 
 @pytest.mark.asyncio
 async def test_delete_highlight_success(client):
     """Test delete_highlight with successful response."""
-    mock_response = {"result": True}
-    with patch.object(client, 'get_json', return_value=mock_response):
-        result = await client.delete_highlight(1)
+    list_response = {
+        "result": True,
+        "items": [{"_id": "1", "text": "old", "raindropRef": 1}],
+        "count": 1
+    }
+    delete_response = {
+        "result": True,
+        "item": {"_id": 1, "link": "https://example.com", "title": "Test"}
+    }
+    with patch.object(
+        client, 'get_json', new_callable=AsyncMock,
+        side_effect=[list_response, delete_response]
+    ):
+        result = await client.delete_highlight("1")
         assert result is True
 
 
@@ -727,12 +766,12 @@ async def test_get_filtered_bookmarks_by_collection_success(client):
 @pytest.mark.asyncio
 async def test_import_bookmarks_success(client):
     """Test import_bookmarks with successful response."""
-    import_source = ImportSource(source="test", data="test data", format="json")
+    import_source = ImportSource(
+        source="test", format="json", items=[{"link": "https://example.com"}] * 5
+    )
     mock_response = {
         "result": True,
-        "imported_count": 5,
-        "skipped_count": 0,
-        "errors": []
+        "items": [{"_id": i} for i in range(5)]
     }
     with patch.object(client, 'get_json', return_value=mock_response):
         result = await client.import_bookmarks(import_source)

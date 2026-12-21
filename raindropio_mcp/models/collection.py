@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 
 class CollectionRef(BaseModel):
@@ -49,8 +49,12 @@ class CollectionResponse(BaseModel):
     """Standard response wrapper returned by Raindrop.io for collections."""
 
     result: bool
-    collection: Collection | None = None
+    collection: Collection | None = Field(
+        default=None, validation_alias=AliasChoices("item", "collection")
+    )
     error: str | None = None
+
+    model_config = ConfigDict(populate_by_name=True)
 
 
 class CollectionsResponse(BaseModel):

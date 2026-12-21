@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -13,10 +13,15 @@ if TYPE_CHECKING:
 class Highlight(BaseModel):
     """Highlight (annotation) associated with a bookmark."""
 
-    id: int = Field(..., alias="_id", serialization_alias="_id")
-    bookmark_id: int = Field(..., alias="raindropId")
+    id: str = Field(..., alias="_id", serialization_alias="_id")
+    bookmark_id: int | None = Field(
+        default=None,
+        validation_alias=AliasChoices("raindropId", "raindropRef", "bookmark_id"),
+        serialization_alias="raindropId",
+    )
     text: str
-    type: str  # Could be "highlight", "note", "comment", etc.
+    type: str = "highlight"  # Could be "highlight", "note", "comment", etc.
+    note: str | None = None
     created: datetime | None = None
     last_update: datetime | None = Field(default=None, alias="lastUpdate")
     color: str | None = None
@@ -34,6 +39,7 @@ class HighlightCreate(BaseModel):
     """Request payload for creating a highlight."""
 
     text: str
+    note: str | None = None
     type: str = "highlight"
     color: str | None = None
     position: int | None = None
@@ -41,8 +47,16 @@ class HighlightCreate(BaseModel):
     important: bool | None = None
 
 
-class HighlightUpdate(HighlightCreate):
+class HighlightUpdate(BaseModel):
     """Request payload for updating a highlight."""
+
+    text: str | None = None
+    note: str | None = None
+    type: str = "highlight"
+    color: str | None = None
+    position: int | None = None
+    tags: list[str] | None = None
+    important: bool | None = None
 
 
 class HighlightsResponse(BaseModel):

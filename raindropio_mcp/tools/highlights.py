@@ -41,7 +41,7 @@ def register_highlight_tools(
             category=ToolCategory.HIGHLIGHTS,
         )
     )
-    async def get_highlight(highlight_id: int) -> dict[str, Any]:
+    async def get_highlight(highlight_id: str) -> dict[str, Any]:
         return (await client.get_highlight(highlight_id)).model_dump(
             by_alias=True, exclude_none=True
         )
@@ -69,7 +69,7 @@ def register_highlight_tools(
         )
     )
     async def update_highlight(
-        highlight_id: int, payload: dict[str, Any]
+        highlight_id: str, payload: dict[str, Any]
     ) -> dict[str, Any]:
         model = HighlightUpdate.model_validate(payload)
         return (await client.update_highlight(highlight_id, model)).model_dump(
@@ -83,7 +83,7 @@ def register_highlight_tools(
             category=ToolCategory.HIGHLIGHTS,
         )
     )
-    async def delete_highlight(highlight_id: int) -> dict[str, Any]:
+    async def delete_highlight(highlight_id: str) -> dict[str, Any]:
         await client.delete_highlight(highlight_id)
         return {"result": True, "highlight_id": highlight_id}
 

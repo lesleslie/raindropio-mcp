@@ -67,8 +67,9 @@ async def test_create_bookmark_builds_payload(client: RaindropClient) -> None:
     mock_get_json.assert_awaited_once()
     args, kwargs = mock_get_json.await_args
     assert args[0] == "POST"
-    assert args[1] == "/raindrops/123"
-    assert kwargs["json_body"]["item"]["tags"] == ["demo"]
+    assert args[1] == "/raindrop"
+    assert kwargs["json_body"]["collection"] == {"$id": 123}
+    assert kwargs["json_body"]["tags"] == ["demo"]
 
 
 @pytest.mark.asyncio

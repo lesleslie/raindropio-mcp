@@ -8,11 +8,19 @@ from pydantic import BaseModel
 
 
 class ImportSource(BaseModel):
-    """Information about the source of import."""
+    """Information about the source of import.
+
+    Raindrop's REST API has no endpoint that ingests a whole bookmark file into
+    an account, so the MCP import tool accepts either ready-made bookmark
+    ``items`` or the raw export ``content`` (Netscape HTML or JSON) and creates
+    the bookmarks through the normal raindrops endpoint.
+    """
 
     format: str  # e.g., "netscape", "html", "json", "csv"
     source: str  # e.g., "browser", "another_service", "file"
     options: dict[str, Any] | None = None  # Additional import options
+    items: list[dict[str, Any]] | None = None  # Bookmark payloads to create
+    content: str | None = None  # Raw bookmark export content to parse
 
 
 class ImportResult(BaseModel):

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock, patch
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import httpx2 as httpx
 import pytest
@@ -417,12 +417,22 @@ class TestHighlightErrorScenarios:
 
         client = RaindropClient(token="test_token_1234567890abcdefghijklmnopqr")
 
-        with patch.object(client, "_put") as mock_put:
+        with (
+            patch.object(client, "_get", new_callable=AsyncMock) as mock_get,
+            patch.object(client, "_put") as mock_put,
+        ):
+            mock_get.return_value = {
+                "result": True,
+                "items": [
+                    {"_id": "999999", "text": "old", "raindropRef": 123}
+                ],
+                "count": 1,
+            }
             mock_put.side_effect = ResourceNotFoundError("Highlight not found")
 
             with pytest.raises(ResourceNotFoundError):
                 await client.update_highlight(
-                    highlight_id=999999,
+                    highlight_id="999999",
                     data=HighlightUpdate(text="Updated text"),
                 )
 
@@ -431,11 +441,21 @@ class TestHighlightErrorScenarios:
         """Test error when deleting non-existent highlight."""
         client = RaindropClient(token="test_token_1234567890abcdefghijklmnopqr")
 
-        with patch.object(client, "_delete") as mock_delete:
-            mock_delete.side_effect = ResourceNotFoundError("Highlight not found")
+        with (
+            patch.object(client, "_get", new_callable=AsyncMock) as mock_get,
+            patch.object(client, "_put") as mock_put,
+        ):
+            mock_get.return_value = {
+                "result": True,
+                "items": [
+                    {"_id": "999999", "text": "old", "raindropRef": 123}
+                ],
+                "count": 1,
+            }
+            mock_put.side_effect = ResourceNotFoundError("Highlight not found")
 
             with pytest.raises(ResourceNotFoundError):
-                await client.delete_highlight(999999)
+                await client.delete_highlight("999999")
 
 
 class TestBatchOperationErrorScenarios:
@@ -516,9 +536,9 @@ class TestImportExportErrorScenarios:
             with pytest.raises(APIError) as exc_info:
                 await client.import_bookmarks(
                     import_source=ImportSource(
-                        format="netscape",
+                        format="json",
                         source="browser",
-                        options={"data": [{"invalid": "data"}]},
+                        items=[{"link": "https://example.com"}],
                     ),
                 )
             assert exc_info.value.status_code == 400
@@ -539,6 +559,6 @@ class TestImportExportErrorScenarios:
 
             with pytest.raises(ResourceNotFoundError):
                 await client.export_bookmarks(
-                    export_format=ExportFormat(format="json"),
+                    export_format=ExportFormat(format="html"),
                     collection_id=999999,
                 )

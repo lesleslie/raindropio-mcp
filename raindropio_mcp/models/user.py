@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -14,7 +14,9 @@ class User(BaseModel):
     """Authenticated account summary."""
 
     id: int = Field(..., alias="_id", serialization_alias="_id")
-    name: str | None = None
+    name: str | None = Field(
+        default=None, validation_alias=AliasChoices("fullName", "name")
+    )
     email: str | None = None
     pro: bool | None = None
     files: dict[str, Any] | None = None
@@ -26,7 +28,7 @@ class User(BaseModel):
 
 
 class UserResponse(BaseModel):
-    """Payload returned from /me."""
+    """Payload returned from /user."""
 
     result: bool
     user: User | None = None

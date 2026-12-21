@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
@@ -21,29 +22,50 @@ def settings():
 
 @pytest.mark.asyncio
 async def test_import_bookmarks(settings):
-    """Test the import_bookmarks method."""
+    """Test importing pre-built bookmark items into a collection."""
     client = RaindropClient(settings)
     client._post = AsyncMock(
         return_value={
             "result": True,
-            "imported_count": 5,
-            "skipped_count": 1,
-            "errors": [],
-            "collection_id": 123,
+            "items": [
+                {"_id": 1, "link": "https://example.com/a", "title": "A"},
+                {"_id": 2, "link": "https://example.com/b", "title": "B"},
+            ],
         }
     )
 
-    import_source = ImportSource(format="netscape", source="browser")
+    import_source = ImportSource(
+        format="json",
+        source="browser",
+        items=[
+            {"link": "https://example.com/a", "title": "A"},
+            {"link": "https://example.com/b", "title": "B"},
+        ],
+    )
 
     result = await client.import_bookmarks(import_source, collection_id=123)
 
     assert result.result is True
-    assert result.imported_count == 5
-    assert result.skipped_count == 1
+    assert result.imported_count == 2
+    assert result.skipped_count == 0
+    assert result.collection_id == 123
 
-    expected_payload = import_source.model_dump(exclude_none=True, by_alias=True)
     client._post.assert_called_once_with(
-        "/import", params={"collection": 123}, json_body=expected_payload
+        "/raindrops",
+        json_body={
+            "items": [
+                {
+                    "link": "https://example.com/a",
+                    "title": "A",
+                    "collection": {"$id": 123},
+                },
+                {
+                    "link": "https://example.com/b",
+                    "title": "B",
+                    "collection": {"$id": 123},
+                },
+            ]
+        },
     )
 
 
@@ -54,36 +76,58 @@ async def test_import_bookmarks_no_collection(settings):
     client._post = AsyncMock(
         return_value={
             "result": True,
-            "imported_count": 3,
-            "skipped_count": 0,
-            "errors": [],
-            "collection_id": None,
+            "items": [{"_id": 1, "link": "https://example.com/a"}],
         }
     )
 
     import_source = ImportSource(
-        format="json", source="another_service", options={"merge_duplicates": True}
+        format="json",
+        source="another_service",
+        items=[{"link": "https://example.com/a"}],
     )
 
     result = await client.import_bookmarks(import_source)
 
     assert result.result is True
-    assert result.imported_count == 3
-
-    expected_payload = import_source.model_dump(exclude_none=True, by_alias=True)
+    assert result.imported_count == 1
+    assert result.collection_id is None
     client._post.assert_called_once_with(
-        "/import", params={}, json_body=expected_payload
+        "/raindrops", json_body={"items": [{"link": "https://example.com/a"}]}
     )
 
 
 @pytest.mark.asyncio
-async def test_import_bookmarks_error(settings):
-    """Test the import_bookmarks method with error response."""
+async def test_import_bookmarks_netscape_content(settings):
+    """Test parsing a Netscape bookmark file and creating its bookmarks."""
     client = RaindropClient(settings)
     client._post = AsyncMock(
-        return_value={"result": False, "error": "Import failed"}
+        return_value={"result": True, "items": [{"_id": 1}, {"_id": 2}]}
+    )
+    content = (
+        "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n"
+        '<A HREF="https://example.com/a">Example A</A>\n'
+        '<A HREF="https://example.com/b">Example &amp; B</A>\n'
+    )
+    import_source = ImportSource(format="netscape", source="browser", content=content)
+
+    result = await client.import_bookmarks(import_source)
+
+    assert result.imported_count == 2
+    client._post.assert_called_once_with(
+        "/raindrops",
+        json_body={
+            "items": [
+                {"link": "https://example.com/a", "title": "Example A"},
+                {"link": "https://example.com/b", "title": "Example & B"},
+            ]
+        },
     )
 
+
+@pytest.mark.asyncio
+async def test_import_bookmarks_missing_payload(settings):
+    """Import without items or content raises a clear APIError."""
+    client = RaindropClient(settings)
     import_source = ImportSource(format="netscape", source="browser")
 
     with pytest.raises(APIError):
@@ -91,58 +135,57 @@ async def test_import_bookmarks_error(settings):
 
 
 @pytest.mark.asyncio
-async def test_export_bookmarks(settings):
-    """Test the export_bookmarks method."""
-    from unittest.mock import AsyncMock
-
-    from httpx import Response
-
-    # Mock the HTTP response
-    response = Response(
-        status_code=200,
-        text='{"bookmarks": [{"title": "Test", "link": "https://example.com"}]}',
-    )
-
+async def test_import_bookmarks_error(settings):
+    """Test the import_bookmarks method with error response."""
     client = RaindropClient(settings)
-    client.request = AsyncMock(return_value=response)
+    client._post = AsyncMock(return_value={"result": False, "error": "Import failed"})
 
-    export_format = ExportFormat(
-        format="json", include_highlights=True, include_notes=False
+    import_source = ImportSource(
+        format="json", source="browser", items=[{"link": "https://example.com/a"}]
     )
+
+    with pytest.raises(APIError):
+        await client.import_bookmarks(import_source)
+
+
+@pytest.mark.asyncio
+async def test_export_bookmarks(settings):
+    """Test the export_bookmarks method for a specific collection."""
+    text = '{"bookmarks": [{"title": "Test", "link": "https://example.com"}]}'
+    client = RaindropClient(settings)
+    client.request = AsyncMock(return_value=SimpleNamespace(text=text))
+
+    export_format = ExportFormat(format="html", include_highlights=True)
 
     result = await client.export_bookmarks(export_format, collection_id=123)
 
-    assert result == '{"bookmarks": [{"title": "Test", "link": "https://example.com"}]}'
-
-    expected_params = export_format.model_dump(exclude_none=True)
-    expected_params["collection"] = 123
-    client.request.assert_called_once_with("GET", "/export", params=expected_params)
+    assert result == text
+    client.request.assert_called_once_with("GET", "/raindrops/123/export.html")
 
 
 @pytest.mark.asyncio
 async def test_export_bookmarks_all_collections(settings):
     """Test the export_bookmarks method for all collections."""
-    from unittest.mock import AsyncMock
-
-    from httpx import Response
-
-    # Mock the HTTP response
-    response = Response(
-        status_code=200,
-        text=(
-            "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n"
-            '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">'
-        ),
+    text = (
+        "<!DOCTYPE NETSCAPE-Bookmark-file-1>\n"
+        '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">'
     )
-
     client = RaindropClient(settings)
-    client.request = AsyncMock(return_value=response)
+    client.request = AsyncMock(return_value=SimpleNamespace(text=text))
 
     export_format = ExportFormat(format="netscape", include_tags=True)
 
     result = await client.export_bookmarks(export_format)
 
     assert "DOCTYPE NETSCAPE-Bookmark-file-1" in result
+    client.request.assert_called_once_with("GET", "/raindrops/0/export.html")
 
-    expected_params = export_format.model_dump(exclude_none=True)
-    client.request.assert_called_once_with("GET", "/export", params=expected_params)
+
+@pytest.mark.asyncio
+async def test_export_bookmarks_unsupported_format(settings):
+    """Unsupported export formats raise a clear APIError."""
+    client = RaindropClient(settings)
+    export_format = ExportFormat(format="json")
+
+    with pytest.raises(APIError):
+        await client.export_bookmarks(export_format)
