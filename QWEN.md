@@ -46,13 +46,13 @@ Coverage threshold is set to 80% in `pyproject.toml`.
 The server implements comprehensive functionality for:
 
 1. **Collections**: List, get, create, update, delete collections
-1. **Bookmarks**: List, search, get, create, update, delete bookmarks
-1. **Tags**: List, rename, delete tags
-1. **Account**: Get authenticated user profile
-1. **Highlights**: List, get, create, update, delete highlights/annotations
-1. **Batch Operations**: Move, delete, update, tag, untag multiple bookmarks at once
-1. **Filters**: Apply complex filters to search and organize bookmarks
-1. **Import/Export**: Import bookmarks from external sources and export in various formats
+2. **Bookmarks**: List, search, get, create, update, delete bookmarks
+3. **Tags**: List, rename, delete tags
+4. **Account**: Get authenticated user profile
+5. **Highlights**: List, get, create, update, delete highlights/annotations
+6. **Batch Operations**: Move, delete, update, tag, untag multiple bookmarks at once
+7. **Filters**: Apply complex filters to search and organize bookmarks
+8. **Import/Export**: Import bookmarks from external sources and export in various formats
 
 ## Available Tools
 

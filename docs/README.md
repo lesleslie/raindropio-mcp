@@ -20,6 +20,6 @@ Example MCP configuration files live at the repository root:
 When adding new documentation:
 
 1. Use descriptive kebab-case filenames.
-1. Update this index with a short synopsis.
-1. Link to related docs to help navigation.
-1. Keep examples aligned with the current FastMCP tool set.
+2. Update this index with a short synopsis.
+3. Link to related docs to help navigation.
+4. Keep examples aligned with the current FastMCP tool set.

@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-21
+
+### Fixed
+
+- lint: Rename stale ty ignore rules to their current names
+- raindropio-mcp: Align client with live Raindrop API
+- raindropio-mcp: Bump mcp-common threshold to >=0.30.0
+- raindropio-mcp: Satisfy pyscn, creosote and refurb hooks
+
+### Documentation
+
+- Correct stale Claude Code configuration found by prompt audit
+
+### Internal
+
+- deps: Bump fastmcp pin to >=4.0.0,<5 (operator correction 2026-10-18)
+- Drop unused quality-tool dependencies and pin mcp-common/oneiric floors
+- Drop unused quality-tool dependency
+- raindropio-mcp: Drop mypy configuration in favour of ty
+- raindropio-mcp: Remove bracketed mypy ignore directives
+
 ## [0.5.3] - 2026-09-26
 
 ### Fixed
@@ -22,7 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Internal
 
-- deps: Bump mcp-common floor to >=0.26.0,<0.27.0 (Phase 2.5)
+- deps: Bump mcp-common floor to >=0.26.0,\<0.27.0 (Phase 2.5)
 - gitignore: Apply Bodai canonical snippet
 - plugin: Rebadge from Bodai + update install instructions
 - raindropio-mcp: Bump mcp-common to 0.30.0 and remove /healthz route

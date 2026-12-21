@@ -22,10 +22,10 @@ set of Python packages:
 ## Tool Registration Flow
 
 1. `create_app()` (server.py) instantiates a FastMCP app.
-1. We build a shared `RaindropClient` using `build_raindrop_client()`.
-1. `register_all_tools()` receives the app and client, registering tools grouped
+2. We build a shared `RaindropClient` using `build_raindrop_client()`.
+3. `register_all_tools()` receives the app and client, registering tools grouped
    by category (collections, bookmarks, tags, account, system).
-1. A shutdown hook closes the `RaindropClient` to release `httpx` resources.
+4. A shutdown hook closes the `RaindropClient` to release `httpx` resources.
 
 !Component interaction flowchart showing tool registration and lifecycle
 

@@ -4,7 +4,7 @@ The `raindropio_mcp.clients` package contains two layers:
 
 1. `BaseHTTPClient` – async helper that wraps `httpx.AsyncClient` with retry
    logic, error mapping, JSON parsing, and rate-limit awareness.
-1. `RaindropClient` – typed facade over the Raindrop REST API, returning
+2. `RaindropClient` – typed facade over the Raindrop REST API, returning
    Pydantic models for each call.
 
 ## BaseHTTPClient
