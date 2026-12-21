@@ -146,16 +146,6 @@ paths = [
     "raindropio_mcp",
 ]
 deps-file = "pyproject.toml"
-exclude-deps = [
-    "hatchling",
-    "pytest",
-    "pytest-asyncio",
-    "pytest-cov",
-    "pytest-mock",
-    "pytest-xdist",
-    "pytest-timeout",
-    "ruff",
-]
 
 [tool.crackerjack]
 # Baseline configuration (auto-bootstrapped 2026-08-20).

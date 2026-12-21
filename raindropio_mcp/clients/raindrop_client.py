@@ -584,18 +584,40 @@ class RaindropClient(BaseHTTPClient):
         return self._batch_response(data.bookmark_ids, success, errors)
 
     @staticmethod
-    def _filter_search_params(
+    def _tag_search_term(tag: str) -> str:
+        """Format one tag as a Raindrop search operator."""
+        if any(ch.isspace() for ch in tag):
+            return f'#"{tag}"'
+        return f"#{tag}"
+
+    @staticmethod
+    def _favorite_filter(
         filter_params: BookmarkFilter,
-    ) -> tuple[dict[str, Any], list[str]]:
-        """Translate structured bookmark filters into Raindrop search params."""
+    ) -> tuple[list[str], list[str]]:
+        """Return favorite/important search terms and applied labels."""
+        favorite = (
+            filter_params.important
+            if filter_params.important is not None
+            else filter_params.favorite
+        )
+        if favorite is None:
+            return [], []
+        name = "important" if filter_params.important is not None else "favorite"
+        term = "❤️" if favorite else "-❤️"
+        return [term], [name]
+
+    @classmethod
+    def _filter_search_parts(
+        cls, filter_params: BookmarkFilter
+    ) -> tuple[list[str], list[str]]:
+        """Build the search query parts and their applied-filter labels."""
         parts: list[str] = []
         applied: list[str] = []
         if filter_params.search:
             parts.append(filter_params.search)
             applied.append("search")
         if filter_params.tags:
-            for tag in filter_params.tags:
-                parts.append(f'#"{tag}"' if any(ch.isspace() for ch in tag) else f"#{tag}")
+            parts.extend(cls._tag_search_term(tag) for tag in filter_params.tags)
             applied.append("tags")
         if filter_params.created_after:
             parts.append(f"created:>{filter_params.created_after}")
@@ -606,22 +628,21 @@ class RaindropClient(BaseHTTPClient):
         if filter_params.domain:
             parts.append(f"domain:{filter_params.domain}")
             applied.append("domain")
-        favorite = (
-            filter_params.important
-            if filter_params.important is not None
-            else filter_params.favorite
-        )
-        if favorite is True:
-            parts.append("❤️")
-            applied.append("important" if filter_params.important is not None else "favorite")
-        elif favorite is False:
-            parts.append("-❤️")
-            applied.append("important" if filter_params.important is not None else "favorite")
+        favorite_parts, favorite_applied = cls._favorite_filter(filter_params)
+        parts.extend(favorite_parts)
+        applied.extend(favorite_applied)
         if filter_params.has_note is not None:
             applied.append("has_note")
         if filter_params.collection_id is not None:
             applied.append("collection_id")
+        return parts, applied
 
+    @classmethod
+    def _filter_search_params(
+        cls, filter_params: BookmarkFilter
+    ) -> tuple[dict[str, Any], list[str]]:
+        """Translate structured bookmark filters into Raindrop search params."""
+        parts, applied = cls._filter_search_parts(filter_params)
         params: dict[str, Any] = {
             "page": filter_params.page if filter_params.page is not None else 0,
             "perpage": (
@@ -647,7 +668,9 @@ class RaindropClient(BaseHTTPClient):
         response = BookmarksResponse.model_validate(payload)
         items = response.items
         if filter_params.has_note is not None:
-            items = [item for item in items if bool(item.note) == filter_params.has_note]
+            items = [
+                item for item in items if bool(item.note) == filter_params.has_note
+            ]
         total = response.count if response.count is not None else len(items)
         return FilteredBookmarksResponse(
             result=True,
@@ -717,7 +740,7 @@ class RaindropClient(BaseHTTPClient):
     ) -> ImportResult:
         normalized: list[dict[str, Any]] = []
         for item in items:
-            entry = dict(item)
+            entry = item.copy()
             if collection_id is not None and "collection" not in entry:
                 entry["collection"] = {"$id": collection_id}
             normalized.append(entry)
@@ -731,7 +754,9 @@ class RaindropClient(BaseHTTPClient):
                 continue
             imported += len(payload.get("items", chunk))
         if not imported and errors:
-            raise APIError("Failed to import bookmarks", response_data={"errors": errors})
+            raise APIError(
+                "Failed to import bookmarks", response_data={"errors": errors}
+            )
         return ImportResult(
             result=not errors,
             imported_count=imported,
@@ -745,9 +770,7 @@ class RaindropClient(BaseHTTPClient):
     ) -> ImportResult:
         """Import bookmarks into Raindrop.io by creating them through the API."""
         if import_source.items:
-            return await self._create_many_bookmarks(
-                import_source.items, collection_id
-            )
+            return await self._create_many_bookmarks(import_source.items, collection_id)
         if import_source.content:
             items = self._parse_import_content(
                 import_source.content, import_source.format, import_source.source
